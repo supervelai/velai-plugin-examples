@@ -771,7 +771,7 @@ export function validateArchiveForDesktop(rawText) {
   const totalBytes = Buffer.byteLength(rawText, 'utf8');
   assertCond(totalBytes >= 1 && totalBytes <= LIMITS[2].archiveBytes, `归档大小超限: ${totalBytes}`);
   const archive = JSON.parse(rawText);
-  assertCond(archive.format === 'nmas-plugin' && archive.version === 1, '归档格式或版本无效');
+  assertCond((archive.format === 'velai-plugin' || archive.format === 'nmas-plugin') && archive.version === 1, '归档格式或版本无效');
   const m = archive.manifest;
   assertOnlyFields(m, MANIFEST_FIELDS, 'manifest');
   const hostV2 = m.manifest_version === 2 && m.host_api === 2;

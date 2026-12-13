@@ -40,4 +40,4 @@ manifest.name = `自定义插件 (${rawName})`;
 writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 
 console.log(`已基于模板 ${tplName} 创建示例插件: examples/${rawName}`);
-console.log(`下一步:\n  1. 编辑 examples/${rawName}/manifest.json、backend/index.js 与 ui/index.html\n  2. 运行 npm run build && npm run verify\n  3. 在 Velai Pro 插件管理中导入 dist/${manifest.plugin_id}.nmas-plugin`);
+console.log(`下一步:\n  1. 编辑 examples/${rawName}/manifest.json、backend/index.js 与 ui/index.html\n  2. 运行 npm run build && npm run verify\n  3. 在 Velai Pro 插件管理中导入 dist/${manifest.plugin_id}.velai-plugin`);

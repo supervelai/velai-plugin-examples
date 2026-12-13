@@ -25,7 +25,7 @@ This repository has **zero external npm dependencies** (Node.js >= 20 only). It 
 ### 1. Build and Verify All Examples
 
 ```bash
-# Package all examples into dist/ and generate catalog.json
+# Package all examples into dist/*.velai-plugin and generate catalog.json
 npm run build
 
 # Run full V2 contract validation + serial QuickJS sandbox tests
@@ -48,7 +48,7 @@ npm run build && npm run verify
 ### 3. Import into Velai Desktop Pro
 
 1. Open **Velai Desktop Pro → Plugins → Import Local Plugin**.
-2. Select the generated package under `dist/`.
+2. Select the generated `dist/<plugin_id>.velai-plugin` file.
 3. Review the declared permissions, confirm installation, and enable it in your Workspace, Chat sidebar, or Assistant.
 
 ---

@@ -22,7 +22,7 @@ for (const dir of dirs) {
   if (!existsSync(manifestPath)) continue;
 
   const rawManifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-  const archivePath = join(DIST_DIR, `${rawManifest.plugin_id}.nmas-plugin`);
+  const archivePath = join(DIST_DIR, `${rawManifest.plugin_id}.velai-plugin`);
   if (!existsSync(archivePath)) {
     throw new Error(`找不到归档 ${archivePath}，请先运行 npm run build`);
   }

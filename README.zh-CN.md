@@ -25,7 +25,7 @@
 ### 1. 构建并校验全部示例插件
 
 ```bash
-# 打包所有示例到 dist/ 并生成 catalog.json
+# 打包所有示例到 dist/*.velai-plugin 并生成 catalog.json
 npm run build
 
 # 运行完整契约校验 + 串行 Broker 沙箱功能测试
@@ -48,7 +48,7 @@ npm run build && npm run verify
 ### 3. 导入 Velai Desktop Pro 运行
 
 1. 打开 **Velai Desktop Pro → 插件管理 → 导入本地插件**。
-2. 选择 `dist/` 目录下生成的插件包文件。
+2. 选择 `dist/<plugin_id>.velai-plugin` 文件。
 3. 核对权限声明并启用，即可在工作台 / 对话侧栏 / 助手中使用。
 
 ---

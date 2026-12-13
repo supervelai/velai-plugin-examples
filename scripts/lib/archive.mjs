@@ -58,7 +58,7 @@ export function buildArchiveFromDir(pluginDir) {
   };
 
   const archiveObject = canonicalize({
-    format: 'nmas-plugin',
+    format: 'velai-plugin',
     version: 1,
     manifest,
     files,

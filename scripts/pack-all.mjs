@@ -25,14 +25,14 @@ for (const dir of dirs) {
   const summary = validateArchiveForDesktop(archive.text);
   totalTools += summary.toolsCount;
 
-  const outFile = join(DIST_DIR, `${summary.plugin_id}.nmas-plugin`);
+  const outFile = join(DIST_DIR, `${summary.plugin_id}.velai-plugin`);
   if (checkOnly) {
     if (!existsSync(outFile)) {
-      throw new Error(`缺少构建产物: dist/${summary.plugin_id}.nmas-plugin（请先运行 npm run build）`);
+      throw new Error(`缺少构建产物: dist/${summary.plugin_id}.velai-plugin（请先运行 npm run build）`);
     }
     const existing = readFileSync(outFile, 'utf8');
     if (existing !== archive.text) {
-      throw new Error(`dist/${summary.plugin_id}.nmas-plugin 与源码不一致（请先运行 npm run build）`);
+      throw new Error(`dist/${summary.plugin_id}.velai-plugin 与源码不一致（请先运行 npm run build）`);
     }
   } else {
     writeFileSync(outFile, archive.text, 'utf8');
@@ -45,8 +45,8 @@ for (const dir of dirs) {
     version: summary.version,
     manifest_version: summary.manifest_version,
     host_api: summary.host_api,
-    file: `dist/${summary.plugin_id}.nmas-plugin`,
-    asset_name: `${summary.plugin_id}.nmas-plugin`,
+    file: `dist/${summary.plugin_id}.velai-plugin`,
+    asset_name: `${summary.plugin_id}.velai-plugin`,
     bytes: archive.bytes,
     file_sha256: archive.archiveDigest,
     package_digest: archive.packageDigest,

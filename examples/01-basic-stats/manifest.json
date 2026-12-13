@@ -1,0 +1,39 @@
+{
+  "manifest_version": 2,
+  "host_api": 2,
+  "plugin_id": "demo.basic",
+  "name": "文稿阅读统计",
+  "version": "1.0.0",
+  "backend": "backend/index.js",
+  "page": "ui/index.html",
+  "ui": { "icon": "edit", "surfaces": ["workspace"] },
+  "permissions": [],
+  "data": [],
+  "http": [],
+  "tasks": [],
+  "tools": [],
+  "actions": [
+    {
+      "id": "reading.stats",
+      "title": "统计文稿",
+      "permissions": [],
+      "input_schema": {
+        "type": "object",
+        "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 8000 } },
+        "required": ["text"],
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "han": { "type": "integer", "minimum": 0 },
+          "words": { "type": "integer", "minimum": 0 },
+          "paragraphs": { "type": "integer", "minimum": 1 },
+          "seconds": { "type": "integer", "minimum": 0 }
+        },
+        "required": ["han", "words", "paragraphs", "seconds"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

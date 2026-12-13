@@ -1,0 +1,105 @@
+{
+  "schema_version": 2,
+  "repository": "supervelai/velai-plugin-examples",
+  "total_plugins": 3,
+  "total_tools": 2,
+  "plugins": [
+    {
+      "dir": "01-basic-stats",
+      "plugin_id": "demo.basic",
+      "name": "文稿阅读统计",
+      "version": "1.0.0",
+      "manifest_version": 2,
+      "host_api": 2,
+      "file": "dist/demo.basic.nmas-plugin",
+      "asset_name": "demo.basic.nmas-plugin",
+      "bytes": 6348,
+      "file_sha256": "d2ebee061367b99ab544037540c28eac8999e4d8b2f9eed1569034049b4798e2",
+      "package_digest": "22e943cc58898113f7065bb7f4588376212aa4f871f1a1fb8d7d172296722fd8",
+      "icon": "edit",
+      "surfaces": [
+        "workspace"
+      ],
+      "permissions": [],
+      "data_scope": "none",
+      "actions": [
+        "reading.stats"
+      ],
+      "tools": []
+    },
+    {
+      "dir": "02-ai-review-workflow",
+      "plugin_id": "demo.ai-review",
+      "name": "提炼与审校",
+      "version": "1.1.0",
+      "manifest_version": 2,
+      "host_api": 2,
+      "file": "dist/demo.ai-review.nmas-plugin",
+      "asset_name": "demo.ai-review.nmas-plugin",
+      "bytes": 17784,
+      "file_sha256": "acde2f1eb679cdb7bd05af9d4a601adcc684d914122a60e5f72de50fe42e2910",
+      "package_digest": "88c230e0c06884bb792d990651bc3121f95b5f43fede48d8be006446720bf53c",
+      "icon": "text",
+      "surfaces": [
+        "workspace"
+      ],
+      "permissions": [
+        "ai.complete",
+        "workbench.jobs"
+      ],
+      "data_scope": "none",
+      "actions": [
+        "review.extract",
+        "review.rewrite",
+        "review.organize"
+      ],
+      "tools": []
+    },
+    {
+      "dir": "03-data-and-tools",
+      "plugin_id": "demo.notes-tools",
+      "name": "便签与智能体工具示例",
+      "version": "1.0.0",
+      "manifest_version": 2,
+      "host_api": 2,
+      "file": "dist/demo.notes-tools.nmas-plugin",
+      "asset_name": "demo.notes-tools.nmas-plugin",
+      "bytes": 13346,
+      "file_sha256": "86e9361bce16575157c24d46f619ec2c1f20f8b14a8ac62fe437efed2e7d0158",
+      "package_digest": "d003304439b38b85e74d47f229ff6b96abe552edbe93672d178fb7145435b188",
+      "icon": "chat",
+      "surfaces": [
+        "workspace",
+        "chat",
+        "assistant"
+      ],
+      "permissions": [
+        "data.read",
+        "data.write"
+      ],
+      "data_scope": "account",
+      "actions": [
+        "notes.list",
+        "notes.save",
+        "notes.delete"
+      ],
+      "tools": [
+        {
+          "id": "demo.notes_list",
+          "title": "读取用户便签列表",
+          "permissions": [
+            "data.read"
+          ]
+        },
+        {
+          "id": "demo.notes_add",
+          "title": "新增一条便签",
+          "permissions": [
+            "data.read",
+            "data.write"
+          ]
+        }
+      ]
+    }
+  ]
+}

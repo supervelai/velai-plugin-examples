@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>文稿阅读统计</title>
+  <style>
+    :root { color-scheme: light; --error: #b42318; }
+    :root[data-theme="dark"] { color-scheme: dark; --error: #ff968a; }
+    body { margin: 0; background: var(--host-bg, Canvas); color: var(--host-fg, CanvasText); font: 15px/1.6 system-ui, sans-serif; }
+    main { max-width: 720px; margin: auto; padding: clamp(16px, 5vw, 40px); }
+    h1 { margin: 0 0 16px; font-size: 22px; }
+    textarea { display: block; box-sizing: border-box; width: 100%; min-height: 180px; height: 36vh; resize: vertical; padding: 14px; font: inherit; line-height: 1.8; background: var(--host-surface, Field); color: inherit; border: 1px solid var(--host-border, GrayText); border-radius: 10px; }
+    textarea:focus { outline: 2px solid var(--host-primary, Highlight); }
+    footer { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 12px 0 24px; }
+    button { flex: none; padding: 7px 20px; font: inherit; font-weight: 600; border: 0; border-radius: 7px; background: var(--host-primary, #245bc0); color: white; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: default; }
+    dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(126px, 1fr)); gap: 16px; }
+    dt, small, #status { font-size: 13px; color: var(--host-muted, GrayText); }
+    dd { margin: 2px 0 0; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    #status.error { color: var(--error); overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1><label for="text">文稿阅读统计</label></h1>
+    <textarea id="text" placeholder="粘贴或输入文稿，每个非空行计为一段。" spellcheck="false"></textarea>
+    <footer>
+      <span id="status" role="status">仅在本地统计，最多 8000 字符。</span>
+      <button type="button" disabled>开始统计</button>
+    </footer>
+    <section hidden>
+      <dl>
+        <div><dt>汉字</dt><dd id="han"></dd></div>
+        <div><dt>英文单词</dt><dd id="words"></dd></div>
+        <div><dt>段落</dt><dd id="paragraphs"></dd></div>
+        <div><dt>预计阅读</dt><dd id="duration"></dd></div>
+      </dl>
+      <small>按每分钟 300 个汉字或 200 个英文单词估算，不计数字和标点。</small>
+    </section>
+  </main>
+  <script>
+    const editor = document.querySelector('#text');
+    const button = document.querySelector('button');
+    const message = document.querySelector('#status');
+    const result = document.querySelector('section');
+    let revision = 0;
+    let pending = false;
+
+    function report(text, error = false) {
+      message.textContent = text;
+      message.classList.toggle('error', error);
+    }
+
+    function refresh() {
+      revision++;
+      result.hidden = true;
+      const length = [...editor.value].length;
+      const tooLong = length > 8000;
+      button.disabled = pending || tooLong || !editor.value.trim();
+      report(tooLong ? `超出 ${length - 8000} 个字符，请缩短文稿。` : `${length} / 8000 字符`, tooLong);
+    }
+    editor.addEventListener('input', refresh);
+    button.addEventListener('click', async () => {
+      if (pending || button.disabled) return;
+      const submitted = revision;
+      pending = true;
+      button.disabled = true;
+      result.hidden = true;
+      report('正在统计…');
+      try {
+        const stats = await nmasPlugin.action('reading.stats', { text: editor.value });
+        if (submitted !== revision) return;
+        for (const key of ['han', 'words', 'paragraphs']) {
+          document.getElementById(key).textContent = stats[key];
+        }
+        const seconds = stats.seconds;
+        document.querySelector('#duration').textContent = seconds < 60
+          ? `${seconds} 秒` : `${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒`;
+        result.hidden = false;
+        report('统计完成');
+      } catch (error) {
+        if (submitted === revision) report(`统计失败：${error?.code || error?.message || '请重试'}`, true);
+      } finally {
+        pending = false;
+        if (submitted !== revision) refresh();
+        else button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

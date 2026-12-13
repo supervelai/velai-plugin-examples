@@ -1,0 +1,98 @@
+{
+  "manifest_version": 2,
+  "host_api": 2,
+  "plugin_id": "demo.ai-review",
+  "name": "提炼与审校",
+  "version": "1.1.0",
+  "backend": "backend/index.js",
+  "page": "ui/index.html",
+  "ui": { "icon": "text", "surfaces": ["workspace"] },
+  "permissions": ["ai.complete", "workbench.jobs"],
+  "workbench": {
+    "jobs": [
+      {
+        "id": "review_summary",
+        "title": "AI 提炼与本地整理",
+        "stages": [
+          { "id": "extract", "title": "AI 提炼要点", "action": "review.extract", "gate": true, "ai": true },
+          { "id": "organize", "title": "本地整理", "action": "review.organize", "input": "previous" }
+        ]
+      }
+    ]
+  },
+  "ai": {
+    "roles": [
+      { "id": "reader", "label": "提炼要点", "capability": "fast" },
+      { "id": "editor", "label": "改写审校", "capability": "balanced" }
+    ]
+  },
+  "actions": [
+    {
+      "id": "review.extract",
+      "title": "提炼原文要点",
+      "permissions": ["ai.complete"],
+      "input_schema": {
+        "type": "object", "additionalProperties": false,
+        "required": ["request_id", "source"],
+        "properties": {
+          "request_id": { "type": "string", "minLength": 36, "maxLength": 36 },
+          "source": { "type": "string", "minLength": 1, "maxLength": 8000 }
+        }
+      },
+      "output_schema": {
+        "type": "object", "additionalProperties": false,
+        "required": ["request_id", "status", "text"],
+        "properties": {
+          "request_id": { "type": "string", "minLength": 36, "maxLength": 36 },
+          "status": { "type": "string", "enum": ["ok", "cancelled", "outcome_unknown", "failed", "invalid_output"] },
+          "text": { "type": "string", "maxLength": 2400 }
+        }
+      }
+    },
+    {
+      "id": "review.rewrite",
+      "title": "按确认的要点改写并审校",
+      "permissions": ["ai.complete"],
+      "input_schema": {
+        "type": "object", "additionalProperties": false,
+        "required": ["request_id", "source", "notes"],
+        "properties": {
+          "request_id": { "type": "string", "minLength": 36, "maxLength": 36 },
+          "source": { "type": "string", "minLength": 1, "maxLength": 8000 },
+          "notes": { "type": "string", "minLength": 1, "maxLength": 2400 }
+        }
+      },
+      "output_schema": {
+        "type": "object", "additionalProperties": false,
+        "required": ["request_id", "status", "text"],
+        "properties": {
+          "request_id": { "type": "string", "minLength": 36, "maxLength": 36 },
+          "status": { "type": "string", "enum": ["ok", "cancelled", "outcome_unknown", "failed", "invalid_output"] },
+          "text": { "type": "string", "maxLength": 8192 }
+        }
+      }
+    },
+    {
+      "id": "review.organize",
+      "title": "本地整理并去除重复要点",
+      "permissions": [],
+      "input_schema": {
+        "type": "object", "additionalProperties": false,
+        "required": ["request_id", "status", "text"],
+        "properties": {
+          "request_id": { "type": "string", "minLength": 36, "maxLength": 36 },
+          "status": { "type": "string", "enum": ["ok"] },
+          "text": { "type": "string", "minLength": 1, "maxLength": 2400 }
+        }
+      },
+      "output_schema": {
+        "type": "object", "additionalProperties": false,
+        "required": ["summary"],
+        "properties": {
+          "summary": { "type": "string", "minLength": 1, "maxLength": 2400 }
+        }
+      }
+    }
+  ],
+  "tools": [], "tasks": [], "data": [], "http": []
+}

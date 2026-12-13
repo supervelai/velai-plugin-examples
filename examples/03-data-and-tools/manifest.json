@@ -1,0 +1,148 @@
+{
+  "manifest_version": 2,
+  "host_api": 2,
+  "plugin_id": "demo.notes-tools",
+  "name": "便签与智能体工具示例",
+  "version": "1.0.0",
+  "backend": "backend/index.js",
+  "page": "ui/index.html",
+  "ui": {
+    "icon": "chat",
+    "surfaces": ["workspace", "chat", "assistant"]
+  },
+  "workbench": {
+    "tabs": [
+      { "id": "notes", "title": "便签列表" },
+      { "id": "about", "title": "开发说明" }
+    ],
+    "default_assistant_open": false,
+    "starters": [
+      {
+        "title": "帮我查看并总结所有便签",
+        "prompt": "请调用 demo.notes_list 读取我的便签列表，并帮我整理成优先级清单。"
+      },
+      {
+        "title": "帮我新增一条明日待办便签",
+        "prompt": "请调用 demo.notes_add 帮我添加一条便签：标题「插件开发验收」，标签「work」。"
+      }
+    ]
+  },
+  "permissions": ["data.read", "data.write"],
+  "actions": [
+    {
+      "id": "notes.list",
+      "title": "读取所有便签",
+      "permissions": ["data.read"],
+      "input_schema": { "type": "object", "additionalProperties": false, "required": [], "properties": {} },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["revision", "items"],
+        "properties": {
+          "revision": { "type": "integer", "minimum": 0 },
+          "items": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "id": "notes.save",
+      "title": "新增一条便签（CAS 并发安全）",
+      "permissions": ["data.read", "data.write"],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["expected_revision", "title"],
+        "properties": {
+          "expected_revision": { "type": "integer", "minimum": 0 },
+          "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "tag": { "type": "string", "maxLength": 32 },
+          "body": { "type": "string", "maxLength": 2000 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "revision", "id"],
+        "properties": {
+          "status": { "type": "string", "enum": ["saved", "conflict"] },
+          "revision": { "type": "integer", "minimum": 0 },
+          "id": { "type": "string", "maxLength": 48 }
+        }
+      }
+    },
+    {
+      "id": "notes.delete",
+      "title": "删除一条便签",
+      "permissions": ["data.read", "data.write"],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["expected_revision", "id"],
+        "properties": {
+          "expected_revision": { "type": "integer", "minimum": 0 },
+          "id": { "type": "string", "minLength": 1, "maxLength": 48 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "revision"],
+        "properties": {
+          "status": { "type": "string", "enum": ["deleted", "not_found", "conflict"] },
+          "revision": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  ],
+  "tools": [
+    {
+      "id": "demo.notes_list",
+      "title": "读取用户便签列表",
+      "description": "供对话助手与小澜助手查询当前账号下的全部便签条目。",
+      "permissions": ["data.read"],
+      "input_schema": { "type": "object", "additionalProperties": false, "required": [], "properties": {} },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["success", "status", "items"],
+        "properties": {
+          "success": { "type": "boolean" },
+          "status": { "type": "string", "enum": ["ready"] },
+          "items": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    {
+      "id": "demo.notes_add",
+      "title": "新增一条便签",
+      "description": "供对话助手或小澜助手直接向插件便签本写入新记录。",
+      "permissions": ["data.read", "data.write"],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "tag": { "type": "string", "maxLength": 32 },
+          "body": { "type": "string", "maxLength": 2000 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["success", "status", "id"],
+        "properties": {
+          "success": { "type": "boolean" },
+          "status": { "type": "string", "enum": ["saved"] },
+          "id": { "type": "string", "maxLength": 48 }
+        }
+      }
+    }
+  ],
+  "data": [
+    { "collection": "notes", "scope": "account", "schema_version": 1 }
+  ],
+  "http": [],
+  "tasks": [],
+  "files": []
+}
